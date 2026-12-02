@@ -1,26 +1,39 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
+from sqlalchemy.orm import Session
+
+from app.db.dependencies import get_db
 from app.schemas.timesheet import (
     TimesheetCreate, 
     TimesheetResponse
 )
 from app.services.timesheet_service import TimesheetService
-from app.repositories.timesheet_repo import TimesheetRepository
 
 router = APIRouter()
 
-repository = TimesheetRepository()
-service = TimesheetService(repository)
+
+service = TimesheetService()
 
 @router.post(
     "/timesheets", 
     response_model=TimesheetResponse, 
     status_code=201
 )
-def create_timesheet(data: TimesheetCreate):
-    return service.create(data)
+def create_timesheet(data: TimesheetCreate, db:Session = Depends(get_db)):
+    return service.create(data, db)
 
 @router.get("/timesheets")
-def get_timesheets():
-    return service.get_all_timesheets()
+def get_timesheets(db:Session = Depends(get_db)):
+    return service.get_all(db)
+
+@router.get("/timesheets/{timesheet_id}")
+def get_timesheet(
+    timesheet_id: int,
+    db: Session = Depends(get_db)
+):
+
+    return service.get_by_id(
+        db,
+        timesheet_id
+    )
 

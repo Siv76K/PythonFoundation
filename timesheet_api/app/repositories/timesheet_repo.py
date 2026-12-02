@@ -1,24 +1,31 @@
+from sqlalchemy.orm import Session
+from app.models.timesheet import Timesheet
+
+
 class TimesheetRepository:
 
-    def __init__(self):
-        self.timesheets = []
-        self.next_id = 1
+    def create(self, db: Session, data):
 
-    def create(self, data):
+        timesheet = Timesheet(
+            project_id=data.project_id,
+            date=data.date,
+            hours=data.hours,
+            description=data.description,
+            status="draft"
+        )
 
-        timesheet = {
-            "id": self.next_id,
-            "project_id": data.project_id,
-            "date": data.date,
-            "hours": data.hours,
-            "description": data.description,
-            "status": "draft"
-        }
-
-        self.timesheets.append(timesheet)
-        self.next_id += 1
+        db.add(timesheet)
+        db.commit()
+        db.refresh(timesheet)
 
         return timesheet
 
-    def get_all_timesheets(self):
-        return self.timesheets
+    def get_all(self, db: Session):
+
+        return db.query(Timesheet).all()
+
+    def get_by_id(self, db: Session, timesheet_id: int):
+
+        return db.query(Timesheet).filter(
+            Timesheet.id == timesheet_id
+        ).first()
